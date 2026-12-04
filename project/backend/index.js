@@ -1,12 +1,11 @@
 import express from 'express';
+import taskRouter from './routes/taskRoutes.js';
 
-const app = express();
+const app = express(); //creo servidor
 
-app.use(express.json());
+app.use(express.json());  //middleware 
 
-app.get('/api/ping', (request, response) => {
-  response.json({ message: 'pong' });
-});
+app.use('/api/tasks', taskRouter); 
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
