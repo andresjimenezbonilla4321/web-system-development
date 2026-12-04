@@ -5,11 +5,14 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+    "start": "node --env-file=.env index.js",
+    "dev": "node --watch --env-file=.env index.js",
     "seed": "node --env-file=.env db/populatedb.js"
   },
   "license": "MIT",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "express": "^5.3.0",
     "pg": "^8.23.1"
   },
   "allowScripts": {
