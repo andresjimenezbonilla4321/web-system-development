@@ -1,23 +1,90 @@
 import { useEffect, useState } from 'react';
 import taskService from '../services/tasks';
+import Notification from './Notification';
+import TaskItem from './TaskItem';
 
 const Dashboard = () => {
   const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [notification, setNotification] = useState({ message: null, type: null });
+
+  // Shows a message for 5 seconds
+  const notify = (message, type = 'success') => {
+    setNotification({ message, type });
+    setTimeout(() => {
+      setNotification({ message: null, type: null });
+    }, 5000);
+  };
+
+  // Shows the error message sent by the backend, or a generic one
+  const handleError = (exception, message) => {
+    console.log(exception);
+    const serverMessage = exception.response && exception.response.data.error;
+    notify(serverMessage || message, 'error');
+  };
 
   useEffect(() => {
-    taskService.getAll().then((data) => setTasks(data));
+    taskService
+      .getAll()
+      .then((initialTasks) => {
+        setTasks(initialTasks);
+      })
+      .catch((exception) => {
+        handleError(exception, 'Could not load the tasks');
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
+
+  const toggleCompleted = async (task) => {
+    const changedTask = {
+      title: task.title,
+      description: task.description,
+      completed: !task.completed,
+    };
+    try {
+      const returnedTask = await taskService.update(task.id, changedTask);
+      setTasks(tasks.map((t) => (t.id === task.id ? returnedTask : t)));
+    } catch (exception) {
+      handleError(exception, 'Could not update the task');
+    }
+  };
+
+  const deleteTask = async (task) => {
+    if (!window.confirm(`Delete "${task.title}"?`)) {
+      return;
+    }
+    try {
+      await taskService.remove(task.id);
+      setTasks(tasks.filter((t) => t.id !== task.id));
+      notify(`Task "${task.title}" has been deleted`);
+    } catch (exception) {
+      handleError(exception, 'Could not delete the task');
+    }
+  };
 
   return (
     <div>
       <h2>My tasks</h2>
-      <ul>
-        {tasks.map((task) => (
-          <li key={task.id}>
-            {task.title} {task.completed ? '✅' : '⏳'}
-          </li>
-        ))}
-      </ul>
+      <Notification message={notification.message} type={notification.type} />
+
+      {loading ? (
+        <p className="loading">Loading tasks...</p>
+      ) : tasks.length === 0 ? (
+        <p>No tasks to show</p>
+      ) : (
+        <ul className="task-list">
+          {tasks.map((task) => (
+            <TaskItem
+              key={task.id}
+              task={task}
+              toggleCompleted={toggleCompleted}
+              deleteTask={deleteTask}
+            />
+          ))}
+        </ul>
+      )}
     </div>
   );
 };
