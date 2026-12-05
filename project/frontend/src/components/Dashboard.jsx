@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import taskService from '../services/tasks';
 import Notification from './Notification';
+import Togglable from './Togglable';
+import TaskForm from './TaskForm';
 import TaskItem from './TaskItem';
 
 const Dashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notification, setNotification] = useState({ message: null, type: null });
+  const taskFormRef = useRef();
 
   // Shows a message for 5 seconds
   const notify = (message, type = 'success') => {
@@ -36,6 +39,17 @@ const Dashboard = () => {
         setLoading(false);
       });
   }, []);
+
+  const addTask = async (taskObject) => {
+    taskFormRef.current.toggleVisibility();
+    try {
+      const returnedTask = await taskService.create(taskObject);
+      setTasks(tasks.concat(returnedTask));
+      notify(`Task "${returnedTask.title}" has been added`);
+    } catch (exception) {
+      handleError(exception, 'Could not create the task');
+    }
+  };
 
   const toggleCompleted = async (task) => {
     const changedTask = {
@@ -68,6 +82,13 @@ const Dashboard = () => {
     <div>
       <h2>My tasks</h2>
       <Notification message={notification.message} type={notification.type} />
+
+      <Togglable buttonLabel="New task" ref={taskFormRef}>
+        <div className="panel">
+          <h3>Create a new task</h3>
+          <TaskForm onSave={addTask} buttonLabel="Save" />
+        </div>
+      </Togglable>
 
       {loading ? (
         <p className="loading">Loading tasks...</p>
