@@ -1,9 +1,6 @@
 import taskModel from '../models/taskModel.js';
 import { taskSchema } from '../schemas/taskSchema.js';
 
-// TEMPORARY: until we add login, every task belongs to the demo user (lucia_caminos, id 1)
-const DEMO_USER_ID = 1;
-
 // Returns the id as a number, or null if it is not a valid id (e.g. /tasks/abc)
 function parseId(rawId) {
   const id = Number(rawId);
@@ -19,7 +16,7 @@ function validationError(result) {
 
 export async function getTasks(request, response) {
   try {
-    const tasks = await taskModel.getTasks(DEMO_USER_ID);
+    const tasks = await taskModel.getTasks(request.user.id);
     response.json(tasks);
   } catch (err) {
     console.error(err);
@@ -33,7 +30,7 @@ export async function getTaskById(request, response) {
     if (id === null) {
       return response.status(400).json({ error: 'malformatted id' });
     }
-    const task = await taskModel.getTaskById(id, DEMO_USER_ID);
+    const task = await taskModel.getTaskById(id, request.user.id);
     if (!task) {
       return response.status(404).json({ error: 'task not found' });
     }
@@ -50,7 +47,7 @@ export async function createTask(request, response) {
     if (result.error) {
       return response.status(400).json({ error: validationError(result) });
     }
-    const newTask = await taskModel.createTask(result.data, DEMO_USER_ID);
+    const newTask = await taskModel.createTask(result.data, request.user.id);
     response.status(201).json(newTask);
   } catch (err) {
     console.error(err);
@@ -68,7 +65,7 @@ export async function updateTask(request, response) {
     if (result.error) {
       return response.status(400).json({ error: validationError(result) });
     }
-    const updatedTask = await taskModel.updateTask(id, result.data, DEMO_USER_ID);
+    const updatedTask = await taskModel.updateTask(id, result.data, request.user.id);
     if (!updatedTask) {
       return response.status(404).json({ error: 'task not found' });
     }
@@ -85,7 +82,7 @@ export async function deleteTask(request, response) {
     if (id === null) {
       return response.status(400).json({ error: 'malformatted id' });
     }
-    const deleted = await taskModel.deleteTask(id, DEMO_USER_ID);
+    const deleted = await taskModel.deleteTask(id, request.user.id);
     if (!deleted) {
       return response.status(404).json({ error: 'task not found' });
     }

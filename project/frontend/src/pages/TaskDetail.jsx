@@ -18,7 +18,7 @@ const TaskDetail = () => { //componente que representa la vista de detalle de un
     }, 5000);
   };
 
-  useEffect(() => {
+  useEffect(() => { //cuando el componente se monta, se hace una petición a la API para obtener los datos de la tarea con el id dado
     setLoading(true);
     taskService
       .getById(id)

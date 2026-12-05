@@ -1,18 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import taskService from '../services/tasks';
+import { UserContext } from '../context/UserContext';
 import Notification from './Notification';
 import Togglable from './Togglable';
 import TaskForm from './TaskForm';
 import TaskItem from './TaskItem';
 
 const Dashboard = () => {
+  const { user, logout } = useContext(UserContext);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
   const [notification, setNotification] = useState({ message: null, type: null });
   const taskFormRef = useRef();
 
-  // Shows a message for 5 seconds
+  // muestra una notificación en la pantalla durante 5 segundos
   const notify = (message, type = 'success') => {
     setNotification({ message, type });
     setTimeout(() => {
@@ -20,14 +22,22 @@ const Dashboard = () => {
     }, 5000);
   };
 
-  // Shows the error message sent by the backend, or a generic one
+  //un token expirado muestra 401
   const handleError = (exception, message) => {
     console.log(exception);
+    if (exception.response && exception.response.status === 401) {
+      logout();
+      return;
+    }
     const serverMessage = exception.response && exception.response.data.error;
     notify(serverMessage || message, 'error');
   };
 
   useEffect(() => {
+    if (user === null) {
+      return;
+    }
+    setLoading(true);
     taskService
       .getAll()
       .then((initialTasks) => {
@@ -39,9 +49,9 @@ const Dashboard = () => {
       .finally(() => {
         setLoading(false);
       });
-  }, []);
+  }, [user]);
 
-  const addTask = async (taskObject) => {
+  const addTask = async (taskObject) => { 
     taskFormRef.current.toggleVisibility();
     try {
       const returnedTask = await taskService.create(taskObject);
