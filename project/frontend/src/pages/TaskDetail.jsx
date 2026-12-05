@@ -26,7 +26,6 @@ const TaskDetail = () => {
     if (user === null) {
       return;
     }
-    setLoading(true);
     taskService
       .getById(id)
       .then((returnedTask) => {
@@ -44,7 +43,7 @@ const TaskDetail = () => {
       .finally(() => {
         setLoading(false);
       });
-  }, [id, user]);
+  }, [id, user, logout]);
 
   const saveChanges = async (taskObject) => {
     try {
@@ -103,4 +102,4 @@ const TaskDetail = () => {
   );
 };
 
-export default TaskDetail;
+export default TaskDetail;
