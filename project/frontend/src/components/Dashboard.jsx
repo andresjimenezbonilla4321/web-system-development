@@ -8,6 +8,7 @@ import TaskItem from './TaskItem';
 const Dashboard = () => {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
   const [notification, setNotification] = useState({ message: null, type: null });
   const taskFormRef = useRef();
 
@@ -78,6 +79,14 @@ const Dashboard = () => {
     }
   };
 
+  const tasksToShow = tasks.filter((task) => {
+    if (filter === 'pending') return !task.completed;
+    if (filter === 'completed') return task.completed;
+    return true;
+  });
+
+  const pendingCount = tasks.filter((task) => !task.completed).length;
+
   return (
     <div>
       <h2>My tasks</h2>
@@ -90,13 +99,25 @@ const Dashboard = () => {
         </div>
       </Togglable>
 
+      <div className="filters">
+        <button className={filter === 'all' ? '' : 'secondary'} onClick={() => setFilter('all')}>
+          All ({tasks.length})
+        </button>
+        <button className={filter === 'pending' ? '' : 'secondary'} onClick={() => setFilter('pending')}>
+          Pending ({pendingCount})
+        </button>
+        <button className={filter === 'completed' ? '' : 'secondary'} onClick={() => setFilter('completed')}>
+          Completed ({tasks.length - pendingCount})
+        </button>
+      </div>
+
       {loading ? (
         <p className="loading">Loading tasks...</p>
-      ) : tasks.length === 0 ? (
+      ) : tasksToShow.length === 0 ? (
         <p>No tasks to show</p>
       ) : (
         <ul className="task-list">
-          {tasks.map((task) => (
+          {tasksToShow.map((task) => (
             <TaskItem
               key={task.id}
               task={task}
