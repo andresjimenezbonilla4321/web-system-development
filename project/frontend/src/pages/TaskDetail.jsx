@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import taskService from '../services/tasks';
+import { UserContext } from '../context/UserContext';
 import TaskForm from '../components/TaskForm';
 import Notification from '../components/Notification';
 
-const TaskDetail = () => { //componente que representa la vista de detalle de una tarea
+// Componente que muestra los detalles de una tarea y permite editarlos
+const TaskDetail = () => {
   const { id } = useParams();
+  const { user, logout } = useContext(UserContext);
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
@@ -18,7 +21,11 @@ const TaskDetail = () => { //componente que representa la vista de detalle de un
     }, 5000);
   };
 
-  useEffect(() => { //cuando el componente se monta, se hace una petición a la API para obtener los datos de la tarea con el id dado
+  // Carga la tarea desde el servidor cuando se monta el componente o cambia el id o el usuario
+  useEffect(() => {
+    if (user === null) {
+      return;
+    }
     setLoading(true);
     taskService
       .getById(id)
@@ -27,13 +34,17 @@ const TaskDetail = () => { //componente que representa la vista de detalle de un
         setErrorMessage(null);
       })
       .catch((exception) => {
+        if (exception.response && exception.response.status === 401) {
+          logout();
+          return;
+        }
         const serverMessage = exception.response && exception.response.data.error;
         setErrorMessage(serverMessage || 'Could not load the task');
       })
       .finally(() => {
         setLoading(false);
       });
-  }, [id]);
+  }, [id, user]);
 
   const saveChanges = async (taskObject) => {
     try {
@@ -41,10 +52,24 @@ const TaskDetail = () => { //componente que representa la vista de detalle de un
       setTask(returnedTask);
       notify('Changes saved');
     } catch (exception) {
+      if (exception.response && exception.response.status === 401) {
+        logout();
+        return;
+      }
       const serverMessage = exception.response && exception.response.data.error;
       notify(serverMessage || 'Could not save the changes', 'error');
     }
   };
+
+  // si el usuario no está logueado, muestra un mensaje de error
+  if (user === null) {
+    return (
+      <div className="panel">
+        <p>You must be logged in to see this page.</p>
+        <Link to="/">Log in</Link>
+      </div>
+    );
+  }
 
   if (loading) {
     return <p className="loading">Loading task...</p>;
