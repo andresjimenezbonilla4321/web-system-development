@@ -6,7 +6,7 @@ const Togglable = forwardRef((props, refs) => {
   const hideWhenVisible = { display: visible ? 'none' : '' };
   const showWhenVisible = { display: visible ? '' : 'none' };
 
-  const toggleVisibility = () => {
+  const toggleVisibility = () => { //esta funcion cambia el estado de visible a su opuesto
     setVisible(!visible);
   };
 

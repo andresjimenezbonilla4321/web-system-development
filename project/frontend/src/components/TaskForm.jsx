@@ -21,20 +21,20 @@ const TaskForm = ({ onSave, initialTask, buttonLabel }) => {
     }
     setError(null);
 
-    onSave({
+    onSave({  
       title: title.trim(),
       description: description.trim(),
       completed,
     });
 
-    if (!initialTask) {
+    if (!initialTask) {  //si estamos creando una nueva tarea, reseteamos los campos del formulario
       setTitle('');
       setDescription('');
     }
   };
 
-  return (
-    <form onSubmit={handleSubmit} className="form">
+  return ( //devuelve un formulario con los campos de titulo, descripcion y completado 
+    <form onSubmit={handleSubmit} className="form"> 
       <label>
         Title
         <input

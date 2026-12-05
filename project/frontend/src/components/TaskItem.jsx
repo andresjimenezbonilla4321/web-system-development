@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 
-const TaskItem = ({ task, toggleCompleted, deleteTask }) => {
+const TaskItem = ({ task, toggleCompleted, deleteTask }) => { //componente que representa un item de la lista de tareas
   return (
     <li className={task.completed ? 'task completed' : 'task'}>
       <input
